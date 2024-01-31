@@ -32,7 +32,8 @@ class ExprListener(ParseTreeListener):
     # TODO : Exit a parse tree produced by ExprParser#program.
 
     def exitProgram(self, ctx: ExprParser.ProgramContext):
-        pass
+        # ctx.code += "\nreturn 0;"
+        print(ctx.function_list().code)
 
     # Enter a parse tree produced by ExprParser#function_list.
 
@@ -42,7 +43,11 @@ class ExprListener(ParseTreeListener):
     # TODO : Exit a parse tree produced by ExprParser#function_list.
 
     def exitFunction_list(self, ctx: ExprParser.Function_listContext):
-        pass
+        if ctx.function_def():
+            ctx.code = ctx.function_def().code 
+            
+        if ctx.function_list():
+            ctx.code = ctx.function_def().code + ctx.function_list().code
 
     # Enter a parse tree produced by ExprParser#function_def.
 
@@ -52,7 +57,25 @@ class ExprListener(ParseTreeListener):
     # TODO : Exit a parse tree produced by ExprParser#function_def.
 
     def exitFunction_def(self, ctx: ExprParser.Function_defContext):
-        pass
+        if ctx.arguments():
+            new_label = ctx.IDENTIFIER().getText()
+            ctx.code = f"""
+            {new_label}:
+            {ctx.arguments().code}
+            {ctx.block().code}
+            bottom++;
+            goto m[bottom-1];
+            """
+        else:
+            new_label = ctx.IDENTIFIER().getText()
+            ctx.code = f"""
+            {new_label}:
+            {ctx.block().code}
+            bottom++;
+            goto m[bottom-1];
+            """
+            
+            
 
     # Enter a parse tree produced by ExprParser#arguments.
 
@@ -62,8 +85,13 @@ class ExprListener(ParseTreeListener):
     # TODO : Exit a parse tree produced by ExprParser#arguments.
 
     def exitArguments(self, ctx: ExprParser.ArgumentsContext):
-        pass
-
+        if len(ctx.children) == 1 :
+            ctx.code = ctx.argument(0).code
+        else:
+            ctx.code =""
+            for c in ctx.children:
+                ctx.code += c.code
+            
     # Enter a parse tree produced by ExprParser#argument.
 
     def enterArgument(self, ctx: ExprParser.ArgumentContext):
@@ -92,7 +120,7 @@ class ExprListener(ParseTreeListener):
     # TODO : Exit a parse tree produced by ExprParser#block.
 
     def exitBlock(self, ctx: ExprParser.BlockContext):
-        pass
+        ctx.code = ctx.statement_list().code
 
     # Enter a parse tree produced by ExprParser#statement_list.
 
@@ -102,7 +130,13 @@ class ExprListener(ParseTreeListener):
     # TODO : Exit a parse tree produced by ExprParser#statement_list.
 
     def exitStatement_list(self, ctx: ExprParser.Statement_listContext):
-        pass
+        if ctx.statement_list():
+            ctx.code = ctx.statement().code + ctx.statement_list().code
+        elif ctx.statement():
+            ctx.code = ctx.statement().code
+        else:
+            ctx.code = ""
+            
 
     # Enter a parse tree produced by ExprParser#statement.
 
@@ -112,7 +146,12 @@ class ExprListener(ParseTreeListener):
     # TODO : Exit a parse tree produced by ExprParser#statement.
 
     def exitStatement(self, ctx: ExprParser.StatementContext):
-        pass
+        if ctx.conditionWithElse():
+            ctx.code = ctx.conditionWithElse().code
+        
+        if ctx.conditionNoElse():
+            ctx.code = ctx.conditionNoElse().code
+        
 
     # Enter a parse tree produced by ExprParser#conditionWithElse.
 
@@ -122,8 +161,26 @@ class ExprListener(ParseTreeListener):
     # TODO : Exit a parse tree produced by ExprParser#conditionWithElse.
 
     def exitConditionWithElse(self, ctx: ExprParser.ConditionWithElseContext):
-        pass
+        if ctx.getText() == ";":
+            ctx.code = ""
+        elif ctx.block():
+            ctx.code = ctx.block().code
+        elif ctx.var_list():
+            ctx.code = ctx.var_list().code
+        elif 'return' in ctx.getText():
+            if ctx.expression():
+                ctx.code = f"""
+                {ctx.expression().code}
+                bottom++ ; goto [bottom-1];
+                """
+            else:
+                ctx.code = " bottom++ ; goto [bottom-1];"
 
+        elif ctx.expression():
+            ctx.code = ctx.expression().code
+        elif ctx.loop_stmt():
+            ctx.code = ctx.loop_stmt().code
+            
     # Enter a parse tree produced by ExprParser#conditionNoElse.
 
     def enterConditionNoElse(self, ctx: ExprParser.ConditionNoElseContext):
@@ -172,21 +229,25 @@ class ExprListener(ParseTreeListener):
     # TODO : Exit a parse tree produced by ExprParser#var_list.
 
     def exitVar_list(self, ctx: ExprParser.Var_listContext):
-        ctx.code = ctx.code
-
+        if ctx.var():
+            ctx.code = ctx.var().code
+        if ctx.var_list():
+            ctx.code = ""
+            for c in ctx.children:
+                ctx.code += c.code()
     # Enter a parse tree produced by ExprParser#var.
 
     def enterVar(self, ctx: ExprParser.VarContext):
-        if len(ctx.children) == 1:
-            ctx.code = ctx.code
-        else:
-            self.symbol_table.add(ctx.getChild(0).getText() , "m[top-1]")
+        pass
 
     # TODO : Exit a parse tree produced by ExprParser#var.
 
     def exitVar(self, ctx: ExprParser.VarContext):
-        pass
-
+        if len(ctx.children) == 1:
+            ctx.code = ctx.IDENTIFIER().code
+        else:
+            ctx.code = ctx.getChild(2).code
+            self.symbol_table.add(ctx.getChild(0).getText() , "m[top-1]")
     # Enter a parse tree produced by ExprParser#expression.
 
     def enterExpression(self, ctx: ExprParser.ExpressionContext):

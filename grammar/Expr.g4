@@ -58,7 +58,8 @@ expression: orExp;
 
 orExp:
 	andExp
-	| orExp '||' andExp;
+	| orExp '||' andExp
+	| orExp 'xor' andExp;
 
 andExp:
 	equalityExp
@@ -87,13 +88,16 @@ unaryExp:
 
 primaryExp:
 	number
-	| IDENTIFIER
 	| 'true'
 	| 'false'
-	| STRING
+	| IDENTIFIER
 	| IDENTIFIER '(' ')'
 	| IDENTIFIER '(' parameters ')'
 	| '(' expression ')';
+
+goto_expression: 'goto' LABEL ':' ;
+
+struct_expression : 'struct' IDENTIFIER '{' (type var_list ';')+ '}' ;
 
 number: INTEGER | DOUBLE;
 
@@ -103,10 +107,13 @@ empty:;
 
 IDENTIFIER: [a-zA-Z_][a-zA-Z_0-9]*;
 
+LABEL: [a-zA-Z_][a-zA-Z_0-9]*;
+
 INTEGER: [0-9]+;
 
 DOUBLE: [0-9]+ '.' [0-9]+;
 
-STRING: '"' ~["]* '"';
 
 WS: [ \t\r\n]+ -> skip;
+COMMENT_BLOCK : '/*' ~('*'|'/')+ '*/' -> skip;
+LINE_COMMENT : '//' ~[\r\n]* -> skip;
