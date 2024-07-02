@@ -1,8 +1,9 @@
 int f(){
     int b = 123;
+    return b;
 }
 
 int main() {
-    int a = b;
+    int a = f();
     return 0;
 }

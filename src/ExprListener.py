@@ -402,7 +402,7 @@ class ExprListener(ParseTreeListener):
     # TODO : Exit a parse tree produced by ExprParser#primaryExp.
 
     def exitPrimaryExp(self, ctx: ExprParser.PrimaryExpContext):
-        print(ctx.getText())
+        # print(ctx.getText())
         if ctx.number():
             ctx.code = ctx.number().code
         elif ctx.getText() == 'true' or ctx.getText() == 'false':
