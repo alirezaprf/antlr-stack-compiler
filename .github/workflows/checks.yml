@@ -1,0 +1,26 @@
+name: Compiler checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Generate the parser, compile examples and check output
+        run: python demo.py --trace
+      - name: Ensure regeneration left the handwritten listener untouched
+        run: git diff --exit-code -- src/ExprListener.py
+      - run: python -m pytest -q
+      - name: Confirm the published scopes match the program
+        run: diff -u docs/scopes.dot build/scopes.dot

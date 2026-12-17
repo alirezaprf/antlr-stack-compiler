@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.antlr/
+.env
+.env.*
+build/
+src/ExprLexer.py
+src/ExprParser.py
+src/*.tokens
+src/*.interp
+*.exe
+*.jar
+*.zip
+*.pdf
+.vscode/
+.idea/

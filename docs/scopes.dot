@@ -1,0 +1,12 @@
+digraph scopes {
+graph [bgcolor="transparent", rankdir=LR, nodesep=0.35, ranksep=0.55, pad=0.15];
+node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=13, fontcolor="#153b53", color="#6e9eb9", margin="0.22,0.14"];
+edge [color="#698ba3", arrowsize=0.65];
+s0 [label="root\ntwice   /   arity 1\nmain   /   arity 0", fillcolor="#edf4fc"];
+s1 [label="twice\nx   /   slot 0", fillcolor="#edf4fc"];
+s0 -> s1;
+s2 [label="main\nx   /   slot 0\ntotal   /   slot 1", fillcolor="#edf4fc"];
+s0 -> s2;
+s3 [label="block at line 8\nx   /   slot 2", fillcolor="#e0f6ed"];
+s2 -> s3;
+}

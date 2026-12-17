@@ -1,0 +1,13 @@
+int twice(int x) {
+    return x * 2;
+}
+
+int main() {
+    int x = 7;
+    int total = 0;
+    {
+        int x = 3;
+        total = twice(x);
+    }
+    return total + x;
+}
