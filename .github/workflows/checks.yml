@@ -24,3 +24,7 @@ jobs:
       - run: python -m pytest -q
       - name: Confirm the published scopes match the program
         run: diff -u docs/scopes.dot build/scopes.dot
+      - name: Rebuild the stack diagram from actual call and return events
+        run: |
+          python tools/trace_diagram.py
+          git diff --exit-code -- docs/factorial.svg
